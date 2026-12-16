@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+## [1.342] - 2026-12-16
+### Changed
+* Read instance metadata with IMDSv2 tokens in `common_tools.sh` and `cloud_init_functions.sh`, falling back to IMDSv1
+* Require ec2-utils 0.40, which uses IMDSv2 tokens and tags EBS volumes and snapshots when creating them
+
 ## [1.341] - 2026-12-16
 ### Added
 * Publish a lock file with hashes for ndt and all of its dependencies with each GitHub release
