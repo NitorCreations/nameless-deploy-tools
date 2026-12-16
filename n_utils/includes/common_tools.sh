@@ -55,10 +55,18 @@ set_timezone() {
   [ ! -e /etc/timezone ] || echo $tz > /etc/timezone
 }
 
+# Read instance metadata. Uses an IMDSv2 token when one can be had, so that it
+# also works on instances that require IMDSv2 (HttpTokens: required).
+imds_get() {
+  local token
+  token=$(curl -s -f -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 60" --connect-timeout 1 --max-time 2 http://169.254.169.254/latest/api/token) || token=""
+  curl -s --connect-timeout 3 ${token:+-H "X-aws-ec2-metadata-token: $token"} "http://169.254.169.254/latest/$1"
+}
+
 # Set aws-cli region to the region of the current instance
 set_region() {
   [ "${REGION}" -o ! "${CF_AWS__Region}" ] || REGION="${CF_AWS__Region}"
-  [ "${REGION}" ] || REGION=$(curl -s --connect-timeout 3 http://169.254.169.254/latest/dynamic/instance-identity/document | grep region | awk -F\" '{print $4}')
+  [ "${REGION}" ] || REGION=$(imds_get dynamic/instance-identity/document | grep region | awk -F\" '{print $4}')
   aws configure set default.region $REGION
 }
 

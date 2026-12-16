@@ -4,7 +4,7 @@ argcomplete
 boto3
 cloudformation-utils==0.0.2
 configparser
-ec2-utils>=0.39
+ec2-utils>=0.40
 ipaddr
 jmespath
 nitor-vault~=2.4
