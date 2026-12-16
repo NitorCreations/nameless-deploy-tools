@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 
 ## [Unreleased]
+
+## [1.339] - 2026-12-16
 ### Fixed
 * Use `python -m pip` in image baking so ndt is installed for the right Python when the base image already has `python3-pip`
 
