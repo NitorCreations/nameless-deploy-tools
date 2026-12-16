@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 * Replace deprecated `community.aws.ec2_lc_info` with `community.aws.autoscaling_launch_config_info`
+* Raise default Python for Windows image baking from 3.8.10 to 3.14.11
 
 ### Removed
 * Remove unused draft release workflow
