@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 
 ## [Unreleased]
+
+## [1.340] - 2026-12-16
 ### Security
 * Mask values read from vault and SSM secure strings, and `NoEcho` parameters, in stack deployment logs
 * Keep resolved parameters and AWS credentials out of the trace of deploy, undeploy and bake scripts
@@ -17,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 * Fix `Encrypt` in properties files
+* Fix `DOCKER_BAKE_ROLE_ARN` being ignored in `bake-docker.sh`
 
 ## [1.339] - 2026-12-16
 ### Fixed
