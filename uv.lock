@@ -578,7 +578,7 @@ wheels = [
 
 [[package]]
 name = "ec2-utils"
-version = "0.39"
+version = "0.40"
 source = { registry = "https://pypi.org/simple/" }
 dependencies = [
     { name = "argcomplete" },
@@ -591,9 +591,9 @@ dependencies = [
     { name = "termcolor" },
     { name = "threadlocal-aws" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/b2/f600535ddbb15e5e7c6cee57d49b94da65b078818f62cb5f42b14e68d867/ec2_utils-0.39.tar.gz", hash = "sha256:7c1528324d6aeb45210b3b59a25210672563189bac66a86f9a2b66ec27d2a877", size = 45732, upload-time = "2025-06-29T06:16:31.089Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ad/9e/4f6e65a363b7bf0f2efd045d2c5d93e09053744dee2939cd1b072bc62109/ec2_utils-0.40.tar.gz", hash = "sha256:d6533f593efcec3de962eccc1bc808842855cb0efc261b385c4b68e99e665b95", size = 46442, upload-time = "2026-12-16T20:18:08.787Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7c/e5/80e9318243b39915e1a62190d44be5d983d176fd6790c7d4bdec7af1a303/ec2_utils-0.39-py3-none-any.whl", hash = "sha256:e5eca610b29f3b11e5de6fd5442851991841370af8e006adfb6f431c63f493b9", size = 47407, upload-time = "2025-06-29T06:16:29.524Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/5d/a1999cf1b8a51a939d4af66e3820f53351e69e190467e3618a38f32cdafd/ec2_utils-0.40-py3-none-any.whl", hash = "sha256:d08fbe54168a35ef3cb21a6055aa14da71a2e30de4bd23e6f2e5f3d6b7b88386", size = 48002, upload-time = "2026-12-16T20:18:07.542Z" },
 ]
 
 [[package]]
@@ -776,7 +776,7 @@ wheels = [
 
 [[package]]
 name = "nameless-deploy-tools"
-version = "1.337"
+version = "1.341"
 source = { editable = "." }
 dependencies = [
     { name = "argcomplete" },
@@ -859,7 +859,7 @@ requires-dist = [
     { name = "coverage", marker = "extra == 'testing'" },
     { name = "cryptography", specifier = "==51.0.1" },
     { name = "decorator", specifier = "==5.3.2" },
-    { name = "ec2-utils", specifier = "==0.39" },
+    { name = "ec2-utils", specifier = "==0.40" },
     { name = "future", specifier = "==1.0.0" },
     { name = "idna", specifier = "==3.22" },
     { name = "ipaddr", specifier = "==2.2.0" },

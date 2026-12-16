@@ -68,7 +68,10 @@ fi
 
 if ! [ "${INSTANCE_ID}" ]; then
   # IMDSv2 token if available, so that this also works with HttpTokens: required
-  IMDS_TOKEN=$(curl -s -f -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 60" --connect-timeout 1 --max-time 2 http://169.254.169.254/latest/api/token) || IMDS_TOKEN=""
-  INSTANCE_ID=$(curl --connect-timeout 3 ${IMDS_TOKEN:+-H "X-aws-ec2-metadata-token: $IMDS_TOKEN"} http://169.254.169.254/latest/meta-data/instance-id)
-  unset IMDS_TOKEN
+  INSTANCE_ID=$(
+    # Keep the token out of the trace
+    { set +x; } 2> /dev/null
+    token=$(curl -s -f -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 60" --connect-timeout 1 --max-time 2 http://169.254.169.254/latest/api/token) || token=""
+    curl --connect-timeout 3 ${token:+-H "X-aws-ec2-metadata-token: $token"} http://169.254.169.254/latest/meta-data/instance-id
+  )
 fi

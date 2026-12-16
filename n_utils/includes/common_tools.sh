@@ -57,11 +57,12 @@ set_timezone() {
 
 # Read instance metadata. Uses an IMDSv2 token when one can be had, so that it
 # also works on instances that require IMDSv2 (HttpTokens: required).
-imds_get() {
-  local token
+# Runs in a subshell so that turning off tracing, to keep the token out of logs, doesn't affect the caller.
+imds_get() (
+  { set +x; } 2> /dev/null
   token=$(curl -s -f -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 60" --connect-timeout 1 --max-time 2 http://169.254.169.254/latest/api/token) || token=""
   curl -s --connect-timeout 3 ${token:+-H "X-aws-ec2-metadata-token: $token"} "http://169.254.169.254/latest/$1"
-}
+)
 
 # Set aws-cli region to the region of the current instance
 set_region() {
