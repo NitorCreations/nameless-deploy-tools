@@ -27,10 +27,6 @@ OS_TYPE=$(
   source /etc/os-release
   echo ${ID}
 )
-OS_VERSION=$(
-  source /etc/os-release
-  echo "$VERSION_ID"
-)
 if [ "$OS_TYPE" = "ubuntu" ]; then
   export LC_ALL="en_US.UTF-8"
   export LC_CTYPE="en_US.UTF-8"
@@ -93,14 +89,9 @@ install_awscliv2() {
 
 python -m pip install --disable-pip-version-check -U pip wheel --ignore-installed
 install_awscliv2
-# Setuptools installed with pip breaks the platform python setup on CentOS 8
-if [ "$OS_TYPE" = "centos" ] && [ "$OS_VERSION" = "8" ]; then
-  pip install --disable-pip-version-check -U boto3
-else
-  pip install --disable-pip-version-check -U boto3 setuptools --ignore-installed
-fi
+pip install --disable-pip-version-check -U boto3 setuptools --ignore-installed
 # If alpha, get first all non-alpha dependencies
-pip install --disable-pip-version-check -U "nameless-deploy-tools$DEPLOYTOOLS_VERSION" nitor-vault==2.7.0 --ignore-installed
+pip install --disable-pip-version-check -U "nameless-deploy-tools$DEPLOYTOOLS_VERSION" --ignore-installed
 if [ "$1" = "alpha" ]; then
   # Upgrade just ndt to alpha
   pip install --disable-pip-version-check -U --pre --no-deps "nameless-deploy-tools" --ignore-installed

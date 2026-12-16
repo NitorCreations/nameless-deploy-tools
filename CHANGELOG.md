@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+## [1.338] - 2026-12-16
+### Changed
+* Pin all direct and transitive dependencies to exact versions in the published package
+* Require Python 3.11 or newer
+* Direct dependencies are now listed in `requirements.in` and compiled to `requirements.txt`
+* Re-compile all requirements (boto3 1.45.1, cryptography 51.0.1, python-dateutil 4.0.0, urllib3 2.8.1)
+* Remove separate nitor-vault 2.7.0 pin from `install_tools.sh`; the package pins 2.8.1
+* Bake Rocky/RHEL 9 images with Python 3.14 as `python` and `pip`; system `python3` is left as is
+
+### Added
+* Add Rocky/RHEL 10 image baking packages
+
+### Removed
+* Drop Rocky/RHEL/CentOS 8 image baking support
+
 ## [1.337] - 2026-09-11
 ### Added
 * Add CloudFormation execution role parameter

@@ -155,10 +155,12 @@
             "nvme-cli",
           ]
       when: ansible_os_family == "RedHat" and ansible_distribution_major_version == "7"
+    # System python3 is 3.9 and must stay that way for dnf etc. 3.14 is supported until May 2029
     - dnf:
         name:
           [
-            "python39-pip",
+            "python3.14",
+            "python3.14-pip",
             "wget",
             "rxvt-unicode",
             "lsof",
@@ -167,19 +169,19 @@
             "git",
             "gcc",
             "unzip",
-            "python39-devel",
+            "python3.14-devel",
             "libffi-devel",
             "openssl-devel",
             "jq",
             "nvme-cli",
           ]
-      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "8"
+      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "9"
     - dnf:
         name:
           [
             "python3-pip",
+            "python-unversioned-command",
             "wget",
-            "rxvt-unicode",
             "lsof",
             "psmisc",
             "cryptsetup",
@@ -192,25 +194,17 @@
             "jq",
             "nvme-cli",
           ]
-      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "9"
+      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "10"
     - alternatives:
         name: python
-        path: /usr/bin/python3.9
-      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "8"
-    - alternatives:
-        name: python3
-        path: /usr/bin/python3.9
-      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "8"
+        link: /usr/bin/python
+        path: /usr/bin/python3.14
+      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "9"
     - alternatives:
         name: pip
         link: /usr/bin/pip
-        path: /usr/bin/pip3.9
-      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "8"
-    - alternatives:
-        name: pip3
-        link: /usr/bin/pip3
-        path: /usr/bin/pip3.9
-      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "8"
+        path: /usr/bin/pip3.14
+      when: (ansible_os_family == "RedHat" or ansible_os_family == "Rocky") and ansible_distribution_major_version == "9"
     - script: install_tools.sh {{ tools_version }}
     - script: "{{ imagedir }}/pre_install.sh"
     - apt_key: url="{{ item }}" state=present
@@ -232,7 +226,7 @@
       until: task_result is success
       retries: 3
       delay: 2
-      when: ansible_os_family == "RedHat" or ansible_os_family == "Rocky" and ansible_distribution_major_version == "8"
+      when: ansible_os_family == "RedHat" or ansible_os_family == "Rocky"
     - script: "{{ imagedir }}/post_install.sh"
 
 - name: Create AMI from deployed instance

@@ -54,26 +54,17 @@ done
 
 cd "$REPO_ROOT"
 
-if [ -n "$(command -v uv)" ]; then
-  COMPILE_CMD="uv pip compile"
-elif [ -n "$(command -v pip-compile)" ]; then
-  print_yellow "uv is the recommended tool for running pip compile: https://github.com/astral-sh/uv"
-  if [ -n "$(command -v pipx)" ]; then
-    echo "Installing pip-tools with pipx"
-    pipx install pip-tools
-    COMPILE_CMD="pip-compile"
-  fi
+if [ -z "$(command -v uv)" ]; then
+  print_error_and_exit "uv is required for universal pins: https://github.com/astral-sh/uv"
 fi
-
-if [ -z "$COMPILE_CMD" ]; then
-  print_error_and_exit "pip tools are not installed. Use uv, or install 'pip-tools' with pipx."
-fi
+# Universal: pins must be valid on all supported platforms and Python versions
+COMPILE_CMD="uv pip compile --universal --python-version 3.11"
 
 # Remove old files to force upgrade of all dependencies
 rm -f requirements.txt dev-requirements.txt
 
 print_magenta "Compiling requirements.txt"
-$COMPILE_CMD --output-file=requirements.txt --strip-extras pyproject.toml
+$COMPILE_CMD --output-file=requirements.txt --strip-extras requirements.in
 
 print_magenta "Compiling dev-requirements.txt"
 $COMPILE_CMD --output-file=dev-requirements.txt --all-extras pyproject.toml

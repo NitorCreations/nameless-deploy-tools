@@ -3,7 +3,7 @@ import json
 import os
 import re
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from os import R_OK, access
 from os.path import exists, expanduser, isdir, isfile, join
 
@@ -632,8 +632,8 @@ def _epoc_to_str(epoc):
 
 
 def _epoc_to_datetime(epoc):
-    return datetime.fromtimestamp(epoc, timezone.utc)
+    return datetime.fromtimestamp(epoc, UTC)
 
 
 def _epoc_secs(d):
-    return int((d - datetime.fromtimestamp(0, timezone.utc).replace(tzinfo=tzutc())).total_seconds())
+    return int((d - datetime.fromtimestamp(0, UTC).replace(tzinfo=tzutc())).total_seconds())

@@ -19,7 +19,6 @@ import signal
 import time
 
 from subprocess import Popen
-from typing import Union
 
 from botocore.exceptions import ClientError
 from threadlocal_aws.clients import ecs
@@ -80,9 +79,7 @@ def ecs_cluster_has_exec_capability(cluster: str):
     return False
 
 
-def _get_task_list(
-    cluster: str, service: str, filter_task: Union[str, None] = None, filter_execute_command: bool = False
-):
+def _get_task_list(cluster: str, service: str, filter_task: str | None = None, filter_execute_command: bool = False):
     task_list = ecs_describe_tasks(cluster, service)
     if filter_task is not None:
         task_list = [t for t in task_list if t["taskArn"].split("/")[-1] == filter_task]
@@ -105,7 +102,7 @@ def _check_ssm_messages_permissions(task_iam_role: str):
     )
 
 
-def ecs_execute_command(cluster: str, service: str, command: str, task_str: Union[str, None], interactive: bool = True):
+def ecs_execute_command(cluster: str, service: str, command: str, task_str: str | None, interactive: bool = True):
     provided_own_task = task_str is not None
     try:
         task_list = _get_task_list(cluster, service, task_str)

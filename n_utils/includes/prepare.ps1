@@ -5,4 +5,4 @@ Start-Process msiexec -ArgumentList @("/i", "C:\nameless\VCForPython27.msi", "/p
 
 python.exe -m pip install --disable-pip-version-check -U pip
 python.exe -m pip install --disable-pip-version-check -U setuptools certifi
-pip install --disable-pip-version-check -U boto3 nameless-deploy-tools
+pip install --disable-pip-version-check -U nameless-deploy-tools

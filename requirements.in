@@ -1,0 +1,24 @@
+# Direct dependencies. Compiled into the fully pinned requirements.txt by compile-requirements.sh.
+# requirements.txt is what gets published as the dependencies of the package.
+argcomplete
+boto3
+cloudformation-utils==0.0.2
+configparser
+ec2-utils>=0.39
+ipaddr
+jmespath
+nitor-vault~=2.4
+pyaml
+pycryptodomex
+Pygments
+pyOpenSSL>=19.1.0
+pyotp
+pyqrcode
+python-dateutil
+PyYAML>=5.2
+requests
+scandir
+termcolor
+pypiwin32;platform_system=='Windows'
+win-unicode-console;platform_system=='Windows'
+wmi;platform_system=='Windows'

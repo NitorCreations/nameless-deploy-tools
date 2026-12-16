@@ -17,34 +17,11 @@ name = "nameless-deploy-tools"
 version = "1.337"
 description = "Tools for deploying to AWS via CloudFormation and Serverless framework that support a pull request based workflow"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [{ name = "Pasi Niemi", email = "pasi@nitor.com" }]
 license = { text = "Apache-2.0" }
-dynamic = ["entry-points"]
-dependencies = [
-    "argcomplete",
-    "boto3",
-    "cloudformation-utils==0.0.2",
-    "configparser",
-    "ec2-utils>=0.39",
-    "ipaddr",
-    "jmespath",
-    "nitor-vault~=2.4",
-    "pyaml",
-    "pycryptodomex",
-    "Pygments",
-    "pyOpenSSL>=19.1.0",
-    "pyotp",
-    "pyqrcode",
-    "python-dateutil",
-    "PyYAML>=5.2",
-    "requests",
-    "scandir",
-    "termcolor",
-    "pypiwin32;platform_system=='Windows'",
-    "win-unicode-console;platform_system=='Windows'",
-    "wmi;platform_system=='Windows'",
-]
+# Dependencies are read from the pinned requirements.txt, see [tool.setuptools.dynamic]
+dynamic = ["dependencies", "entry-points"]
 classifiers = ["Programming Language :: Python :: Implementation :: CPython"]
 
 [project.optional-dependencies]
@@ -93,6 +70,9 @@ script-files = [
     "bin/ssh-hostkeys-collect.sh",
 ]
 
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
 [tool.pytest.ini_options]
 addopts = "--cov-config=.coveragerc --cov=n_utils/ --capture=sys"
 
@@ -103,14 +83,14 @@ venv = ".venv"
 [tool.black]
 # https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html#configuration-via-a-file
 line-length = 120
-target-version = ['py39']
+target-version = ['py311']
 include = '\.pyi?$'
 extend-exclude = '''venv*'''
 
 [tool.ruff]
 # https://docs.astral.sh/ruff/configuration/
 include = ["*.py", "*.pyi", "**/pyproject.toml"]
-target-version = "py39"
+target-version = "py311"
 line-length = 120
 
 [tool.ruff.lint]
@@ -177,6 +157,6 @@ force_grid_wrap = 0
 include_trailing_comma = true
 line_length = 120
 multi_line_output = 3
-py_version = 39
+py_version = 311
 sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 use_parentheses = true
