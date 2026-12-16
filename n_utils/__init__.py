@@ -16,7 +16,7 @@
 
 import base64
 
-VERSION = "1.337"
+VERSION = "1.338"
 
 PATH_COMMANDS = [
     "bin/create-shell-archive.sh",
