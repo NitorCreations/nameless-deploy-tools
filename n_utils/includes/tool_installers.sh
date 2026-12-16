@@ -110,7 +110,7 @@ install_cftools() {
     wget -O - https://s3.amazonaws.com/cloudformation-examples/aws-cfn-bootstrap-latest.tar.gz | tar -xzvf -
   fi
   pushd aws-cfn-bootstrap-*
-  pip install --disable-pip-version-check .
+  python -m pip install --disable-pip-version-check .
   popd
 }
 

@@ -89,12 +89,12 @@ install_awscliv2() {
 
 python -m pip install --disable-pip-version-check -U pip wheel --ignore-installed
 install_awscliv2
-pip install --disable-pip-version-check -U boto3 setuptools --ignore-installed
+python -m pip install --disable-pip-version-check -U boto3 setuptools --ignore-installed
 # If alpha, get first all non-alpha dependencies
-pip install --disable-pip-version-check -U "nameless-deploy-tools$DEPLOYTOOLS_VERSION" --ignore-installed
+python -m pip install --disable-pip-version-check -U "nameless-deploy-tools$DEPLOYTOOLS_VERSION" --ignore-installed
 if [ "$1" = "alpha" ]; then
   # Upgrade just ndt to alpha
-  pip install --disable-pip-version-check -U --pre --no-deps "nameless-deploy-tools" --ignore-installed
+  python -m pip install --disable-pip-version-check -U --pre --no-deps "nameless-deploy-tools" --ignore-installed
 fi
 aws configure set default.s3.signature_version s3v4
 rm -f /opt/nameless/instance-data.json

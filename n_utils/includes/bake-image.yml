@@ -279,7 +279,7 @@
           instance-state-name: [running, pending]
       register: running_instances
 
-    - community.aws.ec2_lc_info:
+    - community.aws.autoscaling_launch_config_info:
         region: "{{ aws_region }}"
         sort: created_time
         sort_order: descending

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 
 ## [Unreleased]
+### Fixed
+* Use `python -m pip` in image baking so ndt is installed for the right Python when the base image already has `python3-pip`
+
+### Changed
+* Replace deprecated `community.aws.ec2_lc_info` with `community.aws.autoscaling_launch_config_info`
+
+### Removed
+* Remove unused draft release workflow
 
 ## [1.338] - 2026-12-16
 ### Changed
