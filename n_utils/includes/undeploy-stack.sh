@@ -93,6 +93,8 @@ shift
 stackName="$1"
 shift
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt load-parameters "$image" -s "$stackName" -e)"
 
 #If assume-deploy-role.sh is on the path, run it to assume the appropriate role for deployment
@@ -101,6 +103,7 @@ if [ -n "$DEPLOY_ROLE_ARN" ] && [ -z "$AWS_SESSION_TOKEN" ]; then
 elif which assume-deploy-role.sh &> /dev/null && [ -z "$AWS_SESSION_TOKEN" ]; then
   eval $(assume-deploy-role.sh)
 fi
+set -x
 
 # Delete will fail if S3 buckets have data - so delete those...
 for BUCKET in $(aws --region "$REGION" cloudformation list-stack-resources --stack-name "$STACK_NAME" --query "StackResourceSummaries[*]" | python -c "import sys, json; print('\n'.join([bucket['PhysicalResourceId'] for bucket in json.load(sys.stdin) if bucket['ResourceType'] == 'AWS::S3::Bucket']))"); do

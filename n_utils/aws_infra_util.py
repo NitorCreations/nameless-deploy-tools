@@ -42,6 +42,7 @@ from n_utils import _to_str
 from n_utils.az_util import fetch_properties
 from n_utils.ecr_utils import repo_uri
 from n_utils.git_utils import Git
+from n_utils.masking import register_secret
 from n_utils.ndt import find_include
 from n_utils.tf_utils import flat_state, jmespath_var, pull_state
 from n_utils.utils import ParamNotAvailable, expand_only_double_paranthesis_params, expand_vars, get_images
@@ -168,6 +169,8 @@ def _resolve_ssm_parameter(ssm_key, region=None):
         ssm_resp = ssm(region=region).get_parameter(Name=ssm_key, WithDecryption=True)
         if "Parameter" in ssm_resp and "Value" in ssm_resp["Parameter"]:
             value = ssm_resp["Parameter"]["Value"]
+            if ssm_resp["Parameter"].get("Type") == "SecureString":
+                register_secret(value)
             ssm_params[ssm_key] = value
     return value
 
@@ -177,6 +180,7 @@ def _resolve_vault_parameter(vault_key):
         return vault_params[vault_key]
 
     value = Vault().lookup(vault_key)
+    register_secret(value)
     vault_params[vault_key] = value
     return value
 
@@ -277,16 +281,16 @@ def _process_value(value, used_params):
                 if az_value:
                     value = az_value
             if "Encrypt" in value and isinstance(value, dict):
-                print(f"{value}")
                 enc_conf = value["Encrypt"]
                 if isinstance(enc_conf, OrderedDict):
                     to_encrypt = yaml_save(enc_conf["value"])
                 else:
                     to_encrypt = enc_conf["value"]
                 value = _process_value(to_encrypt, used_params)
+                register_secret(value)
                 del enc_conf["value"]
                 vault = Vault(**enc_conf)
-                value = b64encode(vault.direct_encrypt(value))
+                value = b64encode(vault.direct_encrypt(value)).decode()
             if "YamlRef" in value and isinstance(value, dict):
                 if "file" in value["YamlRef"] and "jmespath" in value["YamlRef"]:
                     yaml_file = value["YamlRef"]["file"]
@@ -961,6 +965,7 @@ def _preprocess_template(data, root, basefile, path, template_params):
             resolved_value = _preprocess_template(to_encrypt, root, basefile, path + "Encrypt_", template_params)
             if not isinstance(resolved_value, str):
                 raise EncryptError("Encrypted value needs to be a string")
+            register_secret(resolved_value)
             return b64encode(vault.direct_encrypt(resolved_value))
         elif "Ref" in data:
             data["__source"] = basefile

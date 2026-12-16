@@ -47,6 +47,7 @@ from n_utils.ecr_utils import ensure_repo, repo_uri
 from n_utils.ecs_utils import ecs_describe_clusters, ecs_describe_services, ecs_describe_tasks, ecs_execute_command
 from n_utils.git_utils import Git
 from n_utils.log_events import CloudFormationEvents
+from n_utils.masking import SECRET_PARAMS_VAR, register_environment_secrets, secret_names
 from n_utils.maven_utils import add_server
 from n_utils.mfa_utils import (
     list_mfa_tokens,
@@ -1062,6 +1063,7 @@ def cli_load_parameters():
         transform = map_to_tfvars
     if args.azure_parameters:
         transform = map_to_azure_params
+    export_statements = args.export_statements
     del args.export_statements
     del args.yaml
     del args.json
@@ -1099,6 +1101,12 @@ def cli_load_parameters():
                 del parameters[param_key]
             elif param_key in filter_types:
                 _cast_param(param_key, parameters, filter_types[param_key])
+
+    if export_statements:
+        register_environment_secrets()
+        secrets = secret_names(parameters)
+        if secrets:
+            parameters[SECRET_PARAMS_VAR] = ",".join(re.sub("[^a-zA-Z0-9_]", "", name) for name in secrets)
 
     print(transform(parameters))
 

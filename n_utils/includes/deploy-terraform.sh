@@ -124,6 +124,8 @@ else
   BUILD_NUMBER=$(printf "%04d\n" $BUILD_NUMBER)
 fi
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt load-parameters "$component" -t "$terraform" -e -r)"
 
 #If assume-deploy-role.sh is on the path, run it to assume the appropriate role for deployment
@@ -134,6 +136,7 @@ elif which assume-deploy-role.sh &> /dev/null && [ -z "$AWS_SESSION_TOKEN" ]; th
 elif [ -n "$AWS_PROFILE" ]; then
   eval "$(ndt profile-to-env $AWS_PROFILE)"
 fi
+set -x
 
 COMPONENT_DIR="$component/terraform-$ORIG_TERRAFORM_NAME"
 ndt load-parameters "$component" -t "$terraform" -v > "$COMPONENT_DIR/terraform.tfvars"

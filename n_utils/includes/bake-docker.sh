@@ -99,7 +99,10 @@ fi
 
 [ -d "$component/docker-$docker" ] || die "Docker directory $component/docker-$docker does not exist"
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt load-parameters "$component" -d "$docker" -e)"
+set -x
 
 if [ -x "$component/docker-$ORIG_DOCKER_NAME/pre_build.sh" ]; then
   cd "$component/docker-$ORIG_DOCKER_NAME"
@@ -107,6 +110,8 @@ if [ -x "$component/docker-$ORIG_DOCKER_NAME/pre_build.sh" ]; then
   cd ../..
 fi
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 #If assume-deploy-role.sh is on the path, run it to assume the appropriate role for deployment
 if [ -n "$DOCKER_BAKE_ROLE_ARN" ] && [ -z "$AWS_SESSION_TOKEN" ]; then
   eval "$(ndt assume-role "DOCKER_BAKE_ROLE_ARN")"
@@ -117,6 +122,7 @@ elif which assume-deploy-role.sh &> /dev/null && [ -z "$AWS_SESSION_TOKEN" ]; th
 fi
 
 eval "$(ndt session-to-env)"
+set -x
 if [ -n "$NO_PROVENANCE" ]; then
   PROVENANCE="--provenance false"
 fi
@@ -124,11 +130,14 @@ if [ -z "$NO_PULL" ]; then
   PULL="--pull"
 fi
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt ecr-ensure-repo "$DOCKER_NAME")"
+set -x
 if [ -z "$PLATFORM" ]; then
   PLATFORM="linux/amd64"
   export DOCKER_DEFAULT_PLATFORM=$PLATFORM
-  docker build $PULL --tag "$DOCKER_NAME" --progress=plain --build-arg "AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID" --build-arg "AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY" --build-arg "AWS_SESSION_TOKEN=$AWS_SESSION_TOKEN" "$component/docker-$ORIG_DOCKER_NAME"
+  docker build $PULL --tag "$DOCKER_NAME" --progress=plain --build-arg AWS_ACCESS_KEY_ID --build-arg AWS_SECRET_ACCESS_KEY --build-arg AWS_SESSION_TOKEN "$component/docker-$ORIG_DOCKER_NAME"
 
   docker tag $DOCKER_NAME:latest $DOCKER_NAME:$BUILD_NUMBER
   docker tag $DOCKER_NAME:latest $REPO:latest
@@ -145,7 +154,7 @@ else
       "./pre_build_${N_PLATFORM_SAFE}.sh"
       cd ../..
     fi
-    docker buildx build $PROVENANCE $PULL --tag "${DOCKER_NAME}:${N_PLATFORM_SAFE}" --platform $N_PLATFORM --build-arg "AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID" --build-arg "AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY" --build-arg "AWS_SESSION_TOKEN=$AWS_SESSION_TOKEN" "$component/docker-$ORIG_DOCKER_NAME"
+    docker buildx build $PROVENANCE $PULL --tag "${DOCKER_NAME}:${N_PLATFORM_SAFE}" --platform $N_PLATFORM --build-arg AWS_ACCESS_KEY_ID --build-arg AWS_SECRET_ACCESS_KEY --build-arg AWS_SESSION_TOKEN "$component/docker-$ORIG_DOCKER_NAME"
     docker tag "${DOCKER_NAME}:${N_PLATFORM_SAFE}" $REPO:${BUILD_NUMBER}-${N_PLATFORM_SAFE}
     if [ -z "$DRY_RUN" ]; then
       docker push $REPO:${BUILD_NUMBER}-${N_PLATFORM_SAFE}

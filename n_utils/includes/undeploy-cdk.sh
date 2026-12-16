@@ -110,6 +110,8 @@ else
   BUILD_NUMBER=$(printf "%04d\n" $BUILD_NUMBER)
 fi
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt load-parameters "$component" -c "$cdk" -e -r)"
 
 #If assume-deploy-role.sh is on the path, run it to assume the appropriate role for deployment
@@ -118,6 +120,7 @@ if [ -n "$DEPLOY_ROLE_ARN" ] && [ -z "$AWS_SESSION_TOKEN" ]; then
 elif which assume-deploy-role.sh &> /dev/null && [ -z "$AWS_SESSION_TOKEN" ]; then
   eval $(assume-deploy-role.sh)
 fi
+set -x
 
 ndt load-parameters "$component" -c "$cdk" -j -r > "$component/cdk-$ORIG_CDK_NAME/variables.json"
 

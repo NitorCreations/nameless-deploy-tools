@@ -5,6 +5,7 @@ from collections import OrderedDict
 from threadlocal_aws.clients import connect
 
 from n_utils.aws_infra_util import import_scripts, json_load, json_save_small, load_parameters, yaml_save, yaml_to_dict
+from n_utils.masking import mask_data
 from n_utils.ndt_project import Project
 
 
@@ -49,7 +50,7 @@ def deploy_connect_contact_flows(component, contactflowname, dry_run=True):
                         )
                     except Exception:
                         print("Failed to update flow " + flow_name)
-                        print(yaml_save(flow))
+                        print(yaml_save(mask_data(flow)))
             else:
                 flow_type = flow["Type"]
                 flow_name = flow["Name"]
@@ -75,7 +76,7 @@ def deploy_connect_contact_flows(component, contactflowname, dry_run=True):
                         )
                     except Exception:
                         print("Failed to create flow " + flow_name)
-                        print(yaml_save(flow))
+                        print(yaml_save(mask_data(flow)))
 
 
 def export_connect_contact_flow(instance_id, flowname):

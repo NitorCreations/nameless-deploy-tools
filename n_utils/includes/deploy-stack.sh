@@ -140,6 +140,8 @@ if [ -n "$ARG_IMAGE_JOB" ]; then
   export IMAGE_JOB=$ARG_IMAGE_JOB
 fi
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt load-parameters "$component" -s "$stackName" -e -r)"
 
 #If assume-deploy-role.sh is on the path, run it to assume the appropriate role for deployment
@@ -148,6 +150,7 @@ if [ -n "$DEPLOY_ROLE_ARN" ] && [ -z "$AWS_SESSION_TOKEN" ]; then
 elif which assume-deploy-role.sh &> /dev/null && [ -z "$AWS_SESSION_TOKEN" ]; then
   eval $(assume-deploy-role.sh)
 fi
+set -x
 
 cd ${component}/stack-${ORIG_STACK_NAME}
 if [ -x "./pre_deploy.sh" ]; then

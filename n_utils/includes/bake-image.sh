@@ -65,6 +65,8 @@ shift
 [ "${component}" ] || die "You must give the component name as argument"
 
 export AWS_PAGER=""
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt load-parameters "$component" -i "$1" -e)"
 
 #If assume-deploy-role.sh is on the path, run it to assume the appropriate role for deployment
@@ -75,6 +77,7 @@ elif [ -n "$DEPLOY_ROLE_ARN" ] && [ -z "$AWS_SESSION_TOKEN" ]; then
 elif which assume-deploy-role.sh &> /dev/null && [ -z "$AWS_SESSION_TOKEN" ]; then
   eval $(assume-deploy-role.sh)
 fi
+set -x
 
 # Set defaults if not customized
 if ! [ "$SSH_USER" ]; then
@@ -142,11 +145,14 @@ else
   ASSUMED_ROLE="N"
 fi
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 if [ $ASSUMED_ROLE = "N" ]; then
   eval "$(ndt session-to-env)"
 elif [ -z "$AWS_SESSION_TOKEN" ]; then
   eval "$(ndt profile-to-env $AWS_PROFILE)"
 fi
+set -x
 
 cat > $imagedir/bake-credentials << EOF
 [bake]
@@ -162,6 +168,8 @@ TSTAMP=$(date +%Y%m%d%H%M%S)
 cleanup() {
   if [ "$IMAGETYPE" != "windows" ]; then
     eval $(ssh-agent -k)
+  elif [ -n "$PASSWD_FILE" ]; then
+    rm -f "$PASSWD_FILE"
   fi
 }
 trap cleanup EXIT
@@ -201,12 +209,19 @@ if [ "$IMAGETYPE" != "windows" ]; then
   extra_args[${#extra_args[@]}]="prepare_script=$(n-include prepare.sh)"
   [ "$VOLUME_SIZE" ] || VOLUME_SIZE=8
 else
+  # Keep the password out of the trace
+  { set +x; } 2> /dev/null
   WIN_PASSWD="$(generate_random_password)"
   PASSWD_ARG="{\"ansible_password\": \"$WIN_PASSWD\","
   PASSWD_ARG="$PASSWD_ARG \"ansible_winrm_operation_timeout_sec\": 60,"
   PASSWD_ARG="$PASSWD_ARG \"ansible_winrm_read_timeout_sec\": 70,"
   PASSWD_ARG="$PASSWD_ARG \"ansible_winrm_server_cert_validation\": \"ignore\","
   PASSWD_ARG="$PASSWD_ARG \"prepare_script\": \"$(n-include prepare.ps1)\"}"
+  PASSWD_FILE="$(mktemp)"
+  echo "$PASSWD_ARG" > "$PASSWD_FILE"
+  set -x
+  extra_args[${#extra_args[@]}]=-e
+  extra_args[${#extra_args[@]}]="@$PASSWD_FILE"
   [ "$VOLUME_SIZE" ] || VOLUME_SIZE=30
   [ "$WIN_PYTHON_VERSION" ] || WIN_PYTHON_VERSION="3.14.11"
   extra_args[${#extra_args[@]}]=-e
@@ -328,14 +343,15 @@ if $(which ansible-playbook) \
   -e amibake_instanceprofile=$AMIBAKE_INSTANCEPROFILE \
   -e pause_seconds=$PAUSE_SECONDS \
   -e volume_size=$VOLUME_SIZE \
-  -e image_wait=$IMAGE_WAIT \
-  -e "$PASSWD_ARG"; then
+  -e image_wait=$IMAGE_WAIT; then
 
   echo "AMI_ID=$(cat ami-id.txt)" > ami.properties
   echo "NAME=$(cat name.txt)" >> ami.properties
+  { set +x; } 2> /dev/null
   echo "WIN_PASSWD=$WIN_PASSWD" >> ami.properties
+  set -x
   echo "Baking complete."
-  cat ami.properties
+  grep -v "^WIN_PASSWD=" ami.properties
 else
   echo "AMI baking failed"
   exit 1

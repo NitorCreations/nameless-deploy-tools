@@ -1,4 +1,4 @@
-#!/bin/bash -xe
+#!/bin/bash -e
 
 # Copyright 2016-2024 Nitor Creations Oy
 #

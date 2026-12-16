@@ -56,8 +56,11 @@
               delete_on_termination: true
         wait: yes
       register: ec2_prototype_instance
+      # user_data contains the administrator password
+      no_log: true
     - set_fact:
         ec2_prototype_instance: "{{ ec2_prototype_instance }}"
+      no_log: true
 
 - name: Add new instance to host group {{ job_name }}_ami_instance
   hosts: localhost

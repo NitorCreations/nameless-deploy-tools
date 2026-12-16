@@ -123,7 +123,10 @@ else
   BUILD_NUMBER=$(printf "%04d\n" $BUILD_NUMBER)
 fi
 
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 eval "$(ndt load-parameters "$component" -a "$azure" -e -r)"
+set -x
 
 [ "$AZURE_LOCATION" ] || die "You must define the Azure location to deploy to with parameter AZURE_LOCATION"
 
@@ -132,12 +135,15 @@ if [ "$AZURE_LOCATION" = "default" ]; then
 fi
 
 [ "$DEPLOYMENT_NAME" ] || DEPLOYMENT_NAME="${BUILD_JOB_PREFIX}_${component}_${ORIG_AZURE_NAME}"
+# Keep secrets out of the trace
+{ set +x; } 2> /dev/null
 #If assume-azure-deploy-role.sh is on the path, run it to assume the appropriate role for deployment
 if [ -n "$DEPLOY_AZURE_SUBSCRIPTION" ] && [ -z "$AZURE_SUBSCRIPTION" ]; then
   eval $(ndt assume-role -s $DEPLOY_AZURE_SUBSCRIPTION)
 elif which assume-azure-deploy-role.sh &> /dev/null && [ -z "$AZURE_SUBSCRIPTION" -o "$AZURE_SUBSCRIPTION" != "$DEPLOY_AZURE_SUBSCRIPTION" ]; then
   eval $(assume-azure-deploy-role.sh)
 fi
+set -x
 
 PARAMETERS="$component/azure-$ORIG_AZURE_NAME/variables.json"
 if [ -r "$component/azure-$ORIG_AZURE_NAME/template.yaml" ]; then

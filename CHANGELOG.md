@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 
 ## [Unreleased]
+### Security
+* Mask values read from vault and SSM secure strings, and `NoEcho` parameters, in stack deployment logs
+* Keep resolved parameters and AWS credentials out of the trace of deploy, undeploy and bake scripts
+* Do not print the plaintext of `Encrypt` properties
+* Do not log the generated administrator password when baking Windows images
+
+### Added
+* `ndt load-parameters -e` exports the names of parameters containing secrets in `NDT_SECRET_PARAMS`
+
+### Fixed
+* Fix `Encrypt` in properties files
 
 ## [1.339] - 2026-12-16
 ### Fixed

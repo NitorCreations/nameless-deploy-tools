@@ -33,12 +33,14 @@ from threadlocal_aws.clients import cloudformation, ec2, s3
 
 from n_utils import aws_infra_util
 from n_utils.log_events import CloudFormationEvents
+from n_utils.masking import mask_data, mask_text, register_environment_secrets, register_secret
 from n_utils.utils import get_images
 
 REDIRECTED = False
 
 
 def log_data(data, output_format="yaml"):
+    data = mask_data(data)
     if output_format == "yaml":
         formatted = aws_infra_util.yaml_save(data)
     else:
@@ -53,6 +55,7 @@ def log_data(data, output_format="yaml"):
 
 
 def log(message):
+    message = mask_text(message)
     os.write(
         1,
         (colored(fmttime(datetime.now()), "yellow") + " " + message + os.linesep).encode(locale.getpreferredencoding()),
@@ -348,6 +351,12 @@ def deploy(
             ami_props.write("AMI_ID=\nNAME=\n")
     json_small = aws_infra_util.json_save_small(template_doc)
 
+    register_environment_secrets()
+    for key, parameter in template_parameters.items():
+        if str(parameter.get("NoEcho", "")).lower() == "true":
+            register_secret(os.environ.get(key))
+            register_secret(parameter.get("Default"))
+
     log("**** Final template ****")
     log_data(template_doc, output_format="json")
 
@@ -356,11 +365,11 @@ def deploy(
     for key in list(template_parameters.keys()):
         if key in os.environ:
             val = os.environ[key]
-            log("Parameter " + key + ": using \033[32;1mCUSTOM value " + val + "\033[m")
+            log("Parameter " + key + ": using \033[32;1mCUSTOM value " + mask_text(val) + "\033[m")
             params_doc.append({"ParameterKey": key, "ParameterValue": val})
         else:
             val = template_parameters[key]["Default"]
-            log("Parameter " + key + ": using default value " + str(val))
+            log("Parameter " + key + ": using default value " + mask_text(str(val)))
 
     if not dry_run:
         status = create_or_update_stack(
