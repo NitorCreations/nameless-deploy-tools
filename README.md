@@ -71,6 +71,14 @@ uv tool install nameless-deploy-tools
 
 Directly installing with pip is no longer supported by most Python distributions.
 
+The package pins exact versions of all its dependencies. To also verify hashes, download `ndt-<version>.lock`
+from the [GitHub release](https://github.com/NitorCreations/nameless-deploy-tools/releases)
+and install it in a virtual environment:
+
+```shell
+pip install --require-hashes -r ndt-<version>.lock
+```
+
 ## Getting started
 
 To use nameless-deploy-tools you need to set up a _project repository_ that

@@ -90,6 +90,11 @@ fi
 echo "Current version: $VERSION"
 print_green "New version:     $NEW_VERSION"
 
+# Check these before anything is tagged or pushed
+[ -n "$(command -v uv)" ] || print_error_and_exit "uv is required for creating the lock file: https://github.com/astral-sh/uv"
+[ "$(gh api 'repos/{owner}/{repo}' --jq .permissions.push 2> /dev/null)" = "true" ] \
+  || print_error_and_exit "GitHub CLI with write access to the repository is required for publishing the lock file. Log in with: gh auth login"
+
 if [ -z "$MESSAGE" ]; then
   print_yellow "No message given, using new version"
   MESSAGE="$NEW_VERSION"
@@ -120,4 +125,20 @@ $PYTHON -m build
 
 print_magenta "Uploading package..."
 $PYTHON -m twine check dist/*
+# Not in dist/ since everything there is uploaded to PyPI
+LOCK_FILE="$DIR/build/ndt-$NEW_VERSION.lock"
+./create-lock.sh "$LOCK_FILE"
 run_command $PYTHON -m twine upload dist/*
+
+print_magenta "Publishing lock file..."
+NOTES_FILE="$DIR/build/release-notes-$NEW_VERSION.md"
+{
+  # Changelog section of this version
+  awk -v heading="## [$NEW_VERSION]" 'index($0, "## [") == 1 { found = index($0, heading) == 1; next } found' CHANGELOG.md
+  echo "### Verified install"
+  echo "\`ndt-$NEW_VERSION.lock\` has the hashes of this version and all of its dependencies:"
+  echo "\`\`\`"
+  echo "pip install --require-hashes -r ndt-$NEW_VERSION.lock"
+  echo "\`\`\`"
+} > "$NOTES_FILE"
+run_command gh release create "$NEW_VERSION" "$LOCK_FILE" --verify-tag --title "$NEW_VERSION" --notes-file "$NOTES_FILE"

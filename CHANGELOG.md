@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+## [1.341] - 2026-12-16
+### Added
+* Publish a lock file with hashes for ndt and all of its dependencies with each GitHub release
+
 ## [1.340] - 2026-12-16
 ### Security
 * Mask values read from vault and SSM secure strings, and `NoEcho` parameters, in stack deployment logs
