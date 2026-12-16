@@ -21,6 +21,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # Skip EC2 instance metadata lookup, which is unreliable on CI runners
+      AWS_DEFAULT_REGION: eu-west-1
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
